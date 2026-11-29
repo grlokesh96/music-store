@@ -351,28 +351,27 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup Trivy
+        uses: aquasecurity/setup-trivy@v0.3.1
+
       - name: Run Trivy Filesystem Scan
-        uses: aquasecurity/trivy-action@0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln,misconfig
-          severity: HIGH,CRITICAL
-          ignore-unfixed: false
-          format: table
-          exit-code: "0"
+        run: |
+          trivy filesystem \
+            --scanners vuln,misconfig \
+            --severity HIGH,CRITICAL \
+            --format table \
+            --exit-code 0 \
+            .
 
       - name: Run Trivy Filesystem Scan (SARIF)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln,misconfig
-          severity: HIGH,CRITICAL
-          ignore-unfixed: false
-          format: sarif
-          output: trivy-filesystem.sarif
-          exit-code: "0"
+        run: |
+          trivy filesystem \
+            --scanners vuln,misconfig \
+            --severity HIGH,CRITICAL \
+            --format sarif \
+            --output trivy-filesystem.sarif \
+            --exit-code 0 \
+            .
 
       - name: Upload Security Report
         if: always()
@@ -443,16 +442,19 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
+      - name: Setup Trivy
+        uses: aquasecurity/setup-trivy@v0.3.1
+
       - name: Scan Container Image
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: ${{ env.LOCAL_IMAGE }}
-          scanners: vuln
-          severity: HIGH,CRITICAL
-          ignore-unfixed: false
-          format: sarif
-          output: image-${{ matrix.service }}.sarif
-          exit-code: "0"
+        run: |
+          trivy image \
+            --image-src local \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --format sarif \
+            --output image-${{ matrix.service }}.sarif \
+            --exit-code 0 \
+            ${{ env.LOCAL_IMAGE }}
 
       - name: Upload Container Security Report
         if: always()
@@ -475,12 +477,13 @@ jobs:
           category: image-${{ matrix.service }}
 
       - name: Generate CycloneDX SBOM
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: ${{ env.LOCAL_IMAGE }}
-          format: cyclonedx
-          output: sbom-${{ matrix.service }}.json
-          exit-code: "0"
+        run: |
+          trivy image \
+            --image-src local \
+            --format cyclonedx \
+            --output sbom-${{ matrix.service }}.json \
+            --exit-code 0 \
+            ${{ env.LOCAL_IMAGE }}
 
       - name: Upload SBOM
         uses: actions/upload-artifact@v4
