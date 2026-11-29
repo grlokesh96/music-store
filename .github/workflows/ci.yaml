@@ -497,7 +497,9 @@ jobs:
       - name: Login to Docker Hub
         if: |
           github.event_name == 'push' &&
-          github.ref == 'refs/heads/main'
+          github.ref == 'refs/heads/main' &&
+          secrets.DOCKERHUB_USERNAME != '' &&
+          secrets.DOCKERHUB_TOKEN != ''
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
@@ -507,7 +509,9 @@ jobs:
       - name: Publish Verified Container Image
         if: |
           github.event_name == 'push' &&
-          github.ref == 'refs/heads/main'
+          github.ref == 'refs/heads/main' &&
+          secrets.DOCKERHUB_USERNAME != '' &&
+          secrets.DOCKERHUB_TOKEN != ''
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           SERVICE: ${{ matrix.service }}
@@ -526,6 +530,16 @@ jobs:
           echo "- Image: \`$IMAGE:$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- Image scan: completed, findings in the report artifact (non-blocking)" >> "$GITHUB_STEP_SUMMARY"
           echo "- SBOM: artifact sbom-${SERVICE}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Skip Publish - No Docker Hub Credentials
+        if: |
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' &&
+          (secrets.DOCKERHUB_USERNAME == '' || secrets.DOCKERHUB_TOKEN == '')
+        run: |
+          echo "Docker Hub credentials not configured."
+          echo "Set DOCKERHUB_USERNAME and DOCKERHUB_TOKEN repository secrets to enable image publishing."
+          echo "Image was built and scanned locally but not published."
 
   # ============================================================
   # 7. MANDATORY CI QUALITY GATE
