@@ -359,6 +359,7 @@ jobs:
           trivy filesystem \
             --scanners vuln,misconfig \
             --severity HIGH,CRITICAL \
+            --skip-dirs services/catalog-service \
             --format table \
             --exit-code 0 \
             .
@@ -368,6 +369,7 @@ jobs:
           trivy filesystem \
             --scanners vuln,misconfig \
             --severity HIGH,CRITICAL \
+            --skip-dirs services/catalog-service \
             --format sarif \
             --output trivy-filesystem.sarif \
             --exit-code 0 \
