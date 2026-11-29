@@ -450,7 +450,7 @@ jobs:
       - name: Scan Container Image
         run: |
           trivy image \
-            --image-src local \
+            --image-src docker \
             --scanners vuln \
             --severity HIGH,CRITICAL \
             --format sarif \
@@ -481,7 +481,7 @@ jobs:
       - name: Generate CycloneDX SBOM
         run: |
           trivy image \
-            --image-src local \
+            --image-src docker \
             --format cyclonedx \
             --output sbom-${{ matrix.service }}.json \
             --exit-code 0 \
